@@ -1,551 +1,146 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ontheion Intelligence</title>
-  <meta name="description" content="Ontheion Intelligence — Ontology-first. Structure-first. Alignment-first." />
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { 
-            sans: ["Manrope", "ui-sans-serif", "system-ui"],
-            ko: ["Noto Sans KR", "sans-serif"]
-          },
-          colors: {
-            obsidian: "#070A10",
-            ink: "#0B1220",
-            ash: "#A7B0BE",
-            line: "rgba(255,255,255,0.10)",
-            veil: "rgba(255,255,255,0.06)",
-            glow: "rgba(255,255,255,0.08)"
-          },
-          boxShadow: {
-            soft: "0 20px 70px rgba(0,0,0,0.45)"
-          },
-          letterSpacing: {
-            ritual: "0.22em",
-            cut: "0.08em"
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* film grain */
-    .grain:before{
-      content:"";
-      position:absolute; inset:0;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-      opacity:.12; pointer-events:none;
-    }
-
-    /* subtle breathing glow */
-    @keyframes breathe { 0%,100%{transform:translateY(0);opacity:.35} 50%{transform:translateY(-10px);opacity:.55} }
-    .breathe { animation: breathe 8.5s ease-in-out infinite; }
-
-    /* scroll reveal (minimal, ritual) */
-    .reveal{
-      opacity:0;
-      transform: translateY(14px);
-      transition: opacity 900ms ease, transform 900ms ease;
-      will-change: opacity, transform;
-    }
-    .reveal.is-visible{
-      opacity:1;
-      transform: translateY(0);
-    }
-    .reveal.delay-1{ transition-delay: 80ms; }
-    .reveal.delay-2{ transition-delay: 160ms; }
-    .reveal.delay-3{ transition-delay: 240ms; }
-    .reveal.delay-4{ transition-delay: 320ms; }
-
-    /* poetic typography helpers */
-    .poem{
-      letter-spacing: 0.01em;
-      line-height: 1.85;
-    }
-    .smallcaps{
-      font-variant: all-small-caps;
-      letter-spacing: 0.18em;
-    }
-
-    /* Korean typography */
-    [lang="ko"] {
-      font-family: 'Noto Sans KR', sans-serif;
-      letter-spacing: -0.02em;
-    }
-    [lang="ko"] .poem {
-      letter-spacing: -0.01em;
-      line-height: 1.95;
-    }
-    [lang="ko"] .tracking-ritual {
-      letter-spacing: 0.12em;
-    }
-
-    /* Language toggle */
-    .lang-toggle {
-      position: relative;
-      transition: all 300ms ease;
-    }
-    .lang-toggle::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: white;
-      transform: scaleX(0);
-      transition: transform 300ms ease;
-    }
-    .lang-toggle.active {
-      color: white;
-    }
-    .lang-toggle.active::after {
-      transform: scaleX(1);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ontheion Intelligence</title>
+<meta name="theme-color" content="#070A10">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Ontheion Intelligence">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070A10'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23F2F5F9' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23F0B64A'/%3E%3C/svg%3E">
+<style>
+html,body{margin:0;height:100%;background:#070A10;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+</style>
 </head>
+<body>
+<h1>Ontheion Intelligence</h1>
+<canvas aria-hidden="true"></canvas>
+<noscript><style>canvas{display:none}h1{position:fixed;inset:0;width:auto;height:auto;clip-path:none;display:grid;place-items:center;color:#F2F5F9;font:400 clamp(18px,3.4vw,44px)/1.6 system-ui,sans-serif;letter-spacing:.24em;text-align:center;text-transform:uppercase}</style></noscript>
+<script>
+const WORD={"cap":0.72,"stem":0.073,"r":0.372,"words":[{"glyphs":[{"ch":"O","cx":0.417,"x":0.045,"w":0.744},{"ch":"N","d":"M1.154 0.36V-0.36H1.228L1.6245 0.23V-0.36H1.6985V0.36H1.6245L1.228 -0.2305V0.36Z","x":1.154,"w":0.5445},{"ch":"T","d":"M2.3 0.36V-0.2895H2.0485V-0.36H2.625V-0.2895H2.3735V0.36Z","x":2.0485,"w":0.5765},{"ch":"H","d":"M2.975 0.36V-0.36H3.0485V-0.0355H3.4465V-0.36H3.5195V0.36H3.4465V0.035H3.0485V0.36Z","x":2.975,"w":0.5445},{"ch":"E","d":"M3.9245 0.36V-0.36H4.3745V-0.2895H3.998V-0.0405H4.3145V0.03H3.998V0.2895H4.3745V0.36Z","x":3.9245,"w":0.45},{"ch":"I","d":"M4.7595 0.36V-0.36H4.833V0.36Z","x":4.7595,"w":0.0735},{"ch":"O","cx":5.575,"x":5.203,"w":0.744},{"ch":"N","d":"M6.312 0.36V-0.36H6.386L6.7825 0.23V-0.36H6.8565V0.36H6.7825L6.386 -0.2305V0.36Z","x":6.312,"w":0.5445}],"x0":0.045,"x1":6.8565000000000005},{"glyphs":[{"ch":"I","d":"M0.09 0.36V-0.36H0.1635V0.36Z","x":0.09,"w":0.0735},{"ch":"N","d":"M0.5735 0.36V-0.36H0.6475L1.044 0.23V-0.36H1.118V0.36H1.044L0.6475 -0.2305V0.36Z","x":0.5735,"w":0.5445},{"ch":"T","d":"M1.7195 0.36V-0.2895H1.468V-0.36H2.0445V-0.2895H1.793V0.36Z","x":1.468,"w":0.5765},{"ch":"E","d":"M2.3945 0.36V-0.36H2.8445V-0.2895H2.468V-0.0405H2.7845V0.03H2.468V0.2895H2.8445V0.36Z","x":2.3945,"w":0.45},{"ch":"L","d":"M3.2245 0.36V-0.36H3.298V0.2895H3.64V0.36Z","x":3.2245,"w":0.4155},{"ch":"L","d":"M3.98 0.36V-0.36H4.0535V0.2895H4.3955V0.36Z","x":3.98,"w":0.4155},{"ch":"I","d":"M4.7405 0.36V-0.36H4.814V0.36Z","x":4.7405,"w":0.0735},{"ch":"G","d":"M5.5175 0.375Q5.4415 0.375 5.3805 0.3485Q5.3195 0.322 5.2767 0.273Q5.234 0.224 5.2115 0.1547Q5.189 0.0855 5.189 0Q5.189 -0.113 5.2282 -0.1973Q5.2675 -0.2815 5.341 -0.328Q5.4145 -0.3745 5.5175 -0.3745Q5.6325 -0.3745 5.7047 -0.3208Q5.777 -0.267 5.8055 -0.1765L5.7315 -0.1585Q5.708 -0.2245 5.6542 -0.264Q5.6005 -0.3035 5.5205 -0.3035Q5.436 -0.304 5.38 -0.2658Q5.324 -0.2275 5.2957 -0.1588Q5.2675 -0.09 5.267 0Q5.2665 0.09 5.2947 0.1582Q5.323 0.2265 5.3795 0.2652Q5.436 0.304 5.5205 0.3045Q5.598 0.3045 5.6485 0.2745Q5.699 0.2445 5.7252 0.1885Q5.7515 0.1325 5.755 0.056H5.589V-0.007H5.832Q5.8335 0.0045 5.8337 0.0172Q5.834 0.03 5.834 0.0355Q5.834 0.133 5.799 0.2097Q5.764 0.2865 5.6937 0.3307Q5.6235 0.375 5.5175 0.375Z","x":5.189,"w":0.645},{"ch":"E","d":"M6.204 0.36V-0.36H6.654V-0.2895H6.2775V-0.0405H6.594V0.03H6.2775V0.2895H6.654V0.36Z","x":6.204,"w":0.45},{"ch":"N","d":"M7.034 0.36V-0.36H7.108L7.5045 0.23V-0.36H7.5785V0.36H7.5045L7.108 -0.2305V0.36Z","x":7.034,"w":0.5445},{"ch":"C","d":"M8.28 0.375Q8.1725 0.375 8.0985 0.3272Q8.0245 0.2795 7.9865 0.195Q7.9485 0.1105 7.9485 0Q7.9485 -0.1105 7.9865 -0.195Q8.0245 -0.2795 8.0985 -0.3273Q8.1725 -0.375 8.28 -0.375Q8.4055 -0.375 8.485 -0.3108Q8.5645 -0.2465 8.594 -0.1385L8.519 -0.119Q8.496 -0.2045 8.4365 -0.2545Q8.377 -0.3045 8.28 -0.3045Q8.1955 -0.3045 8.1395 -0.266Q8.0835 -0.2275 8.0552 -0.1588Q8.027 -0.09 8.026 0Q8.0255 0.09 8.0538 0.1585Q8.082 0.227 8.1387 0.2657Q8.1955 0.3045 8.28 0.3045Q8.377 0.3045 8.4365 0.2542Q8.496 0.204 8.519 0.119L8.594 0.1385Q8.5645 0.2465 8.485 0.3107Q8.4055 0.375 8.28 0.375Z","x":7.9485,"w":0.6455},{"ch":"E","d":"M8.964 0.36V-0.36H9.414V-0.2895H9.0375V-0.0405H9.354V0.03H9.0375V0.2895H9.414V0.36Z","x":8.964,"w":0.45}],"x0":0.09,"x1":9.414}],"gap":1.0};
+/* film.js (the two O's): every value of the film as a pure function of time.
+   Many circles stand apart. Lines form between them and break again; one line stays. The camera goes to the two it joins,
+   both call at once and a point is born where the calls meet; the two close around it and are one;
+   then each goes to its place in the name, uncovering it, and the point stays where nothing stood: between the two words. */
+const Film = (() => {
+  const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+  const mix = (a, b, k) => a + (b - a) * k;
+  const soft = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const at = (t, a, b) => soft((t - a) / (b - a));
+  const ring = (u, f, d) => (u <= 0 ? 0 : Math.sin(2 * Math.PI * f * u) * Math.exp(-d * u) * Math.min(1, u * 14));   // struck, then dying away
+  const swell = (u, w) => (u <= 0 || u >= w ? 0 : Math.pow(Math.sin(Math.PI * u / w), 2));
 
-<body class="bg-obsidian text-white font-sans antialiased selection:bg-white selection:text-obsidian">
-  <!-- Ambient -->
-  <div class="fixed inset-0 -z-10 grain">
-    <div class="absolute inset-0 bg-gradient-to-b from-obsidian via-ink to-obsidian"></div>
+  /* seconds */
+  const T = { found: 3.55, clear: 5.25, land: 6.75, both: 7.75, meet: 8.75, close: 9.5, one: 10.95, part: 11.75, home: 13.25, end: 17.6 };
+  const REST = 17.4, [A, B] = WORD.words, OS = A.glyphs.filter(g => g.cx), R = WORD.r, MID = (OS[0].cx + OS[1].cx) / 2, C = OS[1].cx - MID, SEAT = A.x1 + WORD.gap / 2;      // the middle of the two O's, how far each stands from it, and the empty place between the words
 
-    <div class="absolute -top-72 left-1/2 -translate-x-1/2 h-[860px] w-[860px] rounded-full bg-glow blur-3xl breathe"></div>
-    <div class="absolute -bottom-72 left-1/3 h-[780px] w-[780px] rounded-full bg-glow blur-3xl"></div>
+  /* the many: where each stands on the screen (-1 to 1 each way) and its size. The first two are the pair */
+  const MANY = [[-.42, .32, .66], [.38, -.30, .60], [-.93, -.52, .46], [-.60, -.84, .72], [-.17, -.60, .42], [.12, -.92, .56], [.68, -.84, .46], [.95, -.30, .74], [-.97, .22, .56], [-.70, -.10, .40], [-.80, .84, .74], [-.27, .90, .46], [.14, .52, .60], [.55, .20, .42], [.57, .88, .66], [.93, .58, .48]];
+  /* from, to, when it forms, when it breaks, where along it breaks */
+  const TRY = [[3, 4, .95, 2.15, .55], [7, 13, 1.2, 2.45, .4], [0, 9, 1.45, 2.7, .6], [11, 12, 1.75, 2.95, .45], [5, 6, 2.0, 3.1, .5], [1, 7, 2.2, 3.35, .35], [8, 10, 2.45, 3.6, .55], [4, 1, 2.65, 3.75, .6], [12, 14, 2.9, 4.05, .4], [2, 9, 3.05, 4.15, .5], [13, 15, 3.25, 4.4, .6], [0, 11, 3.4, 4.45, .4], [5, 4, 3.6, 4.65, .5], [12, 13, 3.8, 4.8, .55], [3, 2, 3.95, 4.95, .4], [1, 6, 4.05, 5.05, .5], [14, 15, 4.2, 5.15, .5]];
+  function field(t, first) {        // the many circles and the lines that do not last
+    const gone = at(t, 5.0, 6.1), all = t > 7 ? 0 : 1 - gone, busy = MANY.map(() => 0), jolt = MANY.map(() => 0), lines = [];
+    if (t < 5.7) for (const [a, b, f, e, m] of TRY) { if (t < f - .1) continue; const g = at(t, f, f + .5), k = at(t, e, e + .42), on = at(t, f + .3, f + .55) * (1 - at(t, e, e + .5)); for (const i of [a, b]) { busy[i] = Math.max(busy[i], i === a ? Math.max(on, at(t, f - .1, f + .15) * (1 - at(t, e, e + .5))) : on); jolt[i] += .05 * ring(t - f - .45, 4, 5) * (i === b ? 1 : 0) + .06 * ring(t - e, 4.4, 5); } if (k < 1) lines.push({ a, b, grow: g, cut: k, at: m, alpha: .80 * (1 - .75 * k) }); }
+    return { lines, spread: 1 + .45 * at(t, 5.3, 7), rings: MANY.map(([x, y, z], i) => { const d = (first ? .05 : .75) + .045 * ((i * 7) % 16); return { x: x + .016 * Math.sin(t * .8 + i * 2.1), y: y + .022 * Math.cos(t * .7 + i * 1.3), size: z, bend: jolt[i], busy: busy[i], a: at(t, d, d + .6) * all }; }) };
+  }
 
-    <div class="absolute inset-0 opacity-[0.28]"
-      style="background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
-             background-size: 34px 34px;"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/25 to-black/55"></div>
+  const apart = t => 1 - at(t, T.close, T.one) + at(t, T.part, T.home);                     // 1: each in its own place, 0: one on the other
+  const when = s => { let a = T.part, b = T.home; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (apart(m) < s) a = m; else b = m; } return b; };
+  const COME = new Map();                                                                 // a letter shows once the O that covered its place has gone by
+  A.glyphs.forEach(g => { if (g.cx) return; const l = g.x, r = g.x + g.w; COME.set(g, l > OS[1].cx ? 13.5 : when(clamp(((l + r) / 2 < MID ? MID - l : r - MID) + R, 0, C * .985) / C)); });
+  B.glyphs.forEach((g, i) => COME.set(g, 13.65 + .045 * i));
 
-    <!-- vignette -->
-    <div class="absolute inset-0"
-      style="background: radial-gradient(1200px 600px at 50% 20%, rgba(255,255,255,0.05), transparent 60%);"></div>
-  </div>
+  function letter(g, i, second, t, first) {
+    const d = second ? .8 : Math.abs(g.x + g.w / 2 - MID) / 4, out = .05 + .3 * (1 - d), s = COME.get(g);
+    return t < 9 ? { a: first ? 0 : 1 - at(t, out, out + .6), lit: 1 } : { a: at(t, s, s + .6), lit: at(t, s + .25, s + 1.1) };
+  }
+  function frame(t, first) {
+    const s = apart(t), u = t - T.land, v = t - T.both, w = t - T.one, near = (first && t < 9 ? 1 : at(t, .1, 1.5)) * (1 - at(t, 11.95, 13.65)), closer = at(t, T.close + .1, T.one + .2) * (1 - at(t, T.part, 13.4)), settle = t < 3 ? (first ? 0 : 1 - at(t, .15, 1.6)) : at(t, 5.3, 6.85);
+    const answer = .055 * swell(v + .24, .55), f = t < 7.2 ? field(t, first) : null, live = at(t, T.found + .2, T.found + .9), shown = first && t < 3 ? at(t, .05, .8) : 1;
+    const o = [-1, 1].map((d, i) => { const q = f ? Math.max(f.rings[i].busy, live, settle) : 1; return { x: MID + d * C * s, a: shown * mix(.46, 1, q), lit: mix(.15, 1, q), size: 1 + answer + .06 * swell(t - T.clear, .6), bend: (f ? f.rings[i].bend * (1 - settle) : 0) + (i ? .075 : .060) * ring(u, 3.9, 2.8) + .050 * ring(w + .08, 2.6, 4.2) }; });
+    const reach = soft(Math.pow(clamp((t - T.found) / .8), 1.1)), strong = at(t, T.clear - .35, T.clear + .35);
+    const c = clamp(v / (T.meet - T.both)), run = v > 0 ? 1 - c * c * (3 - 2 * c) : 1, bump = v > 0 ? .28 * Math.min(1, v * 7) * (1 - at(t, T.meet, T.meet + .34)) : 0;
+    const lift = x => .20 * ring(u, 3.9, 2.8) * Math.cos(Math.PI / 2 * x) + .5 * bump * (Math.exp(-Math.pow((x + run) / .13, 2)) + Math.exp(-Math.pow((x - run) / .13, 2))) * (1 - Math.pow(Math.abs(x), 6));   // x: -1 at one O, 0 in the middle, 1 at the other
+    const g = clamp((t - T.meet + .06) / .55), grow = g <= 0 ? 0 : 1 - Math.pow(1 - g, 3) * Math.cos(g * 5.2), leave = at(t, 12.9, 13.8);
+    const old = t < 2 && !first ? 1 - at(t, 0, .5) : 0;                                   // last round's point is still in its place when the lap begins
+    const dot = old ? { x: SEAT, y: 0, r: .095 * old, glow: .45 * old } : { x: MID + C * at(t, T.part, T.home) + (SEAT - MID - C) * leave, y: lift(0), r: mix(.105, .095, at(t, 12.1, 13.8)) * grow * (1 + .12 * swell(w + .1, .7)), glow: at(t, T.meet, T.meet + .45) * (mix(1, .45, at(t, 12.9, 14.1)) + .55 * swell(t - 15.1, 1.7)) };
+    return { t, near, closer, settle, field: f, o, line: { to: mix(-1, 1, reach), strong, on: t > T.found && t < T.one ? 1 : 0 }, lift, dot, lens: t > T.close && t < T.home && C * s < R ? 1 - Math.pow(C * s / R, 2) : 0 };
+  }
+  return { T, REST, MID, C, frame, letter, soft, at, mix, clamp };
+})();
+/* main.js: puts the name on the screen, large or close, and draws it. */
+(() => {
+  const canvas = document.querySelector('canvas'), c = canvas.getContext('2d', { alpha: false }), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ASH = [167, 176, 190], WHITE = [242, 245, 249], POINT = '240,182,74', { r: R, stem, gap, words } = WORD, [a, b] = words, wa = a.x1 - a.x0, wb = b.x1 - b.x0;
+  const path = new Map(words.flatMap(w => w.glyphs).filter(g => g.d).map(g => [g, new Path2D(g.d)]));
+  let w, h, dpr, em, home, close, t = 0, first = true, before = 0;
 
-  <!-- Header -->
-  <header class="sticky top-0 z-50 backdrop-blur bg-black/30 border-b border-line">
-    <div class="mx-auto max-w-6xl px-5 py-4 flex items-center justify-between">
-      <a href="#top" class="flex items-center gap-3">
-        <div class="h-11 w-11 rounded-2xl border border-line bg-white/5 grid place-items-center shadow-soft">
-          <svg width="36" height="36" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="100" r="90" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
-            <line x1="100" y1="30" x2="100" y2="170" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-            <line x1="30" y1="100" x2="170" y2="100" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-            <circle cx="100" cy="100" r="6" fill="white"/>
-            <circle cx="100" cy="45" r="4" fill="white"/>
-            <circle cx="150" cy="135" r="4" fill="white"/>
-            <circle cx="50" cy="135" r="4" fill="white"/>
-            <line x1="100" y1="100" x2="100" y2="45" stroke="white" stroke-opacity="0.55"/>
-            <line x1="100" y1="100" x2="150" y2="135" stroke="white" stroke-opacity="0.55"/>
-            <line x1="100" y1="100" x2="50" y2="135" stroke="white" stroke-opacity="0.55"/>
-          </svg>
-        </div>
+  function size() {
+    w = Math.max(1, innerWidth); h = Math.max(1, innerHeight); dpr = Math.min(devicePixelRatio || 1, 3); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const one = w >= 640 && w > h * .9; em = one ? Math.min(w * .64 / (wa + gap + wb), h * .12, 84) : Math.min(w * .74 / wb, h * .07, 56);
+    const lead = one ? 0 : .84;
+    home = one ? [[(w / em - wa - gap - wb) / 2 - a.x0, 0], [(w / em - wa - gap - wb) / 2 + wa + gap - b.x0, 0]] : [[(w / em - wb) / 2 - a.x0, -lead], [(w / em - wb) / 2 - b.x0, lead]];      // in ems; up and down from the middle
+    close = Math.min(w * (one ? .56 : .76) / (5.9 * em), h * .30 / (2 * R * em));
+  }
+  const aim = [0, 0], eye = [0, 0];          // the many shift a little with the pointer, larger ones more
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim[0] = e.clientX / innerWidth * 2 - 1; aim[1] = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+  document.addEventListener('pointerleave', () => { aim[0] = aim[1] = 0; });
+  const ink = (k, alpha) => `rgba(${ASH.map((v, i) => Math.round(v + (WHITE[i] - v) * k)).join()},${alpha})`;
 
-        <div class="leading-tight">
-          <div class="font-extrabold tracking-tight">Ontheion Intelligence</div>
-          <div class="text-xs text-white/55" data-i18n="header.subtitle">Limited disclosure · Philosophy only</div>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-4">
-        <!-- Language Toggle -->
-        <div class="flex items-center gap-2 rounded-2xl border border-line bg-white/5 p-1">
-          <button onclick="setLanguage('en')" 
-                  class="lang-toggle active px-3 py-1.5 text-xs font-bold rounded-xl transition" 
-                  id="lang-en">EN</button>
-          <button onclick="setLanguage('ko')" 
-                  class="lang-toggle px-3 py-1.5 text-xs font-bold rounded-xl transition" 
-                  id="lang-ko">KO</button>
-        </div>
-
-        <nav class="hidden md:flex items-center gap-6 text-sm text-white/60">
-          <a class="hover:text-white transition" href="#manifesto" data-i18n="nav.manifesto">Manifesto</a>
-          <a class="hover:text-white transition" href="#axioms" data-i18n="nav.axioms">Axioms</a>
-          <a class="hover:text-white transition" href="#creed" data-i18n="nav.creed">Creed</a>
-        </nav>
-
-        <a href="#manifesto" class="inline-flex items-center justify-center rounded-2xl border border-line bg-white/5 px-4 py-2 text-sm font-bold hover:bg-white/10 transition" data-i18n="nav.read">
-          Read
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hero (CENTERED) -->
-  <section id="top" class="mx-auto max-w-6xl px-5 pt-16 pb-10 md:pt-24 md:pb-14">
-    <div class="min-h-[54vh] grid place-items-center">
-      <div class="text-center max-w-3xl">
-        <p class="reveal inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white/5 px-4 py-2 text-xs text-white/60">
-          <span class="h-2 w-2 rounded-full bg-white/60"></span>
-          <span data-i18n="hero.badge">Ontology-first intelligence practice</span>
-        </p>
-
-        <h1 class="reveal delay-1 mt-7 text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]" data-i18n-html="hero.title">
-          Ontology-first.<br/>
-          Structure-first.<br/>
-          Alignment-first.
-        </h1>
-
-        <p class="reveal delay-2 mt-6 text-base md:text-lg text-white/65 leading-relaxed" data-i18n="hero.subtitle">
-          We do not describe domains. We disclose only principles.
-        </p>
-
-        <div class="reveal delay-3 mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-          <a href="#manifesto" class="inline-flex items-center justify-center rounded-2xl bg-white text-obsidian px-6 py-3 font-extrabold hover:bg-white/90 transition" data-i18n="hero.cta1">
-            Read the Manifesto
-          </a>
-          <a href="#axioms" class="inline-flex items-center justify-center rounded-2xl border border-line bg-white/5 px-6 py-3 font-extrabold text-white hover:bg-white/10 transition" data-i18n="hero.cta2">
-            View Axioms
-          </a>
-        </div>
-
-        <div class="reveal delay-4 mt-12 mx-auto rounded-3xl border border-line bg-white/5 p-6 shadow-soft max-w-2xl">
-          <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="hero.seal.title">Seal</div>
-          <div class="mt-3 text-sm text-white/70 leading-relaxed" data-i18n="hero.seal.text">
-            This page is intentionally incomplete. If you are looking for explanations, you are looking in the wrong place.
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Manifesto (MORE POETIC) -->
-  <section id="manifesto" class="border-y border-line bg-white/3">
-    <div class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-      <div class="max-w-3xl mx-auto text-center">
-        <div class="reveal text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="manifesto.label">Manifesto</div>
-        <h2 class="reveal delay-1 mt-3 text-2xl md:text-3xl font-extrabold tracking-tight" data-i18n="manifesto.title">
-          A declaration of method.
-        </h2>
-        <p class="reveal delay-2 mt-5 text-white/65 leading-relaxed" data-i18n="manifesto.subtitle">
-          Read slowly. The meaning is in the spacing.
-        </p>
-
-        <div class="mt-10 text-left md:text-center poem text-base md:text-lg text-white/78">
-          <p class="reveal font-semibold text-white" data-i18n-html="manifesto.line1">
-            We do not handle data.<br/>
-            We <span class="text-white">define being.</span>
-          </p>
-
-          <div class="reveal delay-1 mt-6" data-i18n-html="manifesto.line2">
-            Phenomena are surface.<br/>
-            Events are noise.<br/>
-            Measurements are byproducts.
-          </div>
-
-          <p class="reveal delay-2 mt-6 text-white" data-i18n="manifesto.line3">
-            Structure is the only cause.
-          </p>
-
-          <div class="reveal delay-1 mt-8" data-i18n-html="manifesto.line4">
-            The world is not complex.<br/>
-            It is simply undefined.
-          </div>
-
-          <div class="reveal delay-2 mt-8" data-i18n-html="manifesto.line5">
-            We do not chase signals.<br/>
-            We observe <span class="text-white">structures formed by relations.</span>
-          </div>
-
-          <div class="reveal delay-3 mt-8" data-i18n-html="manifesto.line6">
-            We do not predict.<br/>
-            We define <span class="text-white">states and transition conditions.</span>
-          </div>
-
-          <div class="reveal delay-4 mt-8" data-i18n-html="manifesto.line7">
-            Change is not an event.<br/>
-            It is the release of structural pressure.
-          </div>
-
-          <div class="reveal delay-2 mt-10" data-i18n="manifesto.line8">
-            Domains do not matter.
-          </div>
-
-          <div class="reveal delay-3 mt-8" data-i18n-html="manifesto.line9">
-            When being is defined,<br/>
-            relations are fixed,<br/>
-            and hierarchy is built,
-          </div>
-
-          <p class="reveal delay-4 mt-6 text-white" data-i18n="manifesto.line10">
-            reality becomes computable.
-          </p>
-
-          <div class="reveal delay-2 mt-10" data-i18n-html="manifesto.line11">
-            We do not explain.<br/>
-            We <span class="text-white">align.</span>
-          </div>
-
-          <div class="reveal delay-3 mt-8" data-i18n-html="manifesto.line12">
-            We do not craft narratives.<br/>
-            We <span class="text-white">leave structure.</span>
-          </div>
-        </div>
-
-        <!-- ornamental divider -->
-        <div class="reveal delay-4 mt-14 flex items-center justify-center gap-4 text-white/30">
-          <span class="h-px w-16 bg-white/15"></span>
-          <span class="text-[11px] tracking-ritual uppercase">—</span>
-          <span class="h-px w-16 bg-white/15"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Axioms (CENTERED GRID) -->
-  <section id="axioms" class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-    <div class="max-w-3xl mx-auto text-center">
-      <div class="reveal text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="axioms.label">Axioms</div>
-      <h2 class="reveal delay-1 mt-3 text-2xl md:text-3xl font-extrabold tracking-tight" data-i18n="axioms.title">Three constraints.</h2>
-      <p class="reveal delay-2 mt-4 text-white/65 leading-relaxed" data-i18n="axioms.subtitle">
-        Everything essential reduces to three constraints. Nothing else is required.
-      </p>
-    </div>
-
-    <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="reveal rounded-3xl border border-line bg-white/5 p-7 shadow-soft">
-        <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="axioms.axiom1.label">Axiom I</div>
-        <div class="mt-2 text-lg font-extrabold" data-i18n="axioms.axiom1.title">Ontology precedes interpretation.</div>
-        <p class="mt-3 text-sm text-white/65 leading-relaxed" data-i18n="axioms.axiom1.text">
-          What is not defined cannot be interpreted. Definition is the first act.
-        </p>
-      </div>
-
-      <div class="reveal delay-1 rounded-3xl border border-line bg-white/5 p-7 shadow-soft">
-        <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="axioms.axiom2.label">Axiom II</div>
-        <div class="mt-2 text-lg font-extrabold" data-i18n="axioms.axiom2.title">Structure precedes motion.</div>
-        <p class="mt-3 text-sm text-white/65 leading-relaxed" data-i18n="axioms.axiom2.text">
-          Motion is consequence. The cause is relation, constraint, and hierarchy.
-        </p>
-      </div>
-
-      <div class="reveal delay-2 rounded-3xl border border-line bg-white/5 p-7 shadow-soft">
-        <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="axioms.axiom3.label">Axiom III</div>
-        <div class="mt-2 text-lg font-extrabold" data-i18n="axioms.axiom3.title">Alignment precedes decision.</div>
-        <p class="mt-3 text-sm text-white/65 leading-relaxed" data-i18n="axioms.axiom3.text">
-          Decision is not a story. It is an aligned system of states and thresholds.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Creed -->
-  <section id="creed" class="border-y border-line bg-white/3">
-    <div class="mx-auto max-w-6xl px-5 py-14 md:py-20">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        <div class="reveal rounded-3xl border border-line bg-white/5 p-8 shadow-soft">
-          <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="creed.label">Creed</div>
-          <div class="mt-3 text-2xl md:text-3xl font-extrabold leading-snug" data-i18n-html="creed.title">
-            Ontology precedes interpretation.<br/>
-            Structure precedes motion.<br/>
-            Alignment precedes decision.
-          </div>
-          <p class="mt-6 text-sm text-white/65 leading-relaxed" data-i18n="creed.subtitle">
-            We publish principles. We conceal implementations.
-          </p>
-        </div>
-
-        <div class="reveal delay-1 rounded-3xl border border-line bg-white/5 p-8">
-          <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="creed.final.label">Final line</div>
-          <p class="mt-4 text-sm text-white/65 leading-relaxed" data-i18n="creed.final.text">
-            Reality becomes computable only after it becomes ontology.
-          </p>
-
-          <div class="mt-8 rounded-2xl border border-line bg-black/25 p-6">
-            <div class="text-[11px] text-white/50 tracking-ritual uppercase" data-i18n="creed.note.label">Note</div>
-            <div class="mt-3 text-sm text-white/65 leading-relaxed" data-i18n="creed.note.text">
-              Minimal disclosure is not secrecy. It is precision.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="mx-auto max-w-6xl px-5 py-10 text-xs text-white/45">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="font-extrabold text-white/80">Ontheion Intelligence</div>
-        <div class="mt-1">© <span id="y"></span> Ontheion. <span data-i18n="footer.tagline">Philosophy only. Limited disclosure.</span></div>
-      </div>
-      <div class="max-w-xl leading-relaxed" data-i18n="footer.disclaimer">
-        Disclaimer: This site is for informational purposes only. Nothing herein constitutes advice, solicitation, or an offer.
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // Translations
-    const translations = {
-      en: {
-        "header.subtitle": "Limited disclosure · Philosophy only",
-        "nav.manifesto": "Manifesto",
-        "nav.axioms": "Axioms",
-        "nav.creed": "Creed",
-        "nav.read": "Read",
-        "hero.badge": "Ontology-first intelligence practice",
-        "hero.title": "Ontology-first.<br/>Structure-first.<br/>Alignment-first.",
-        "hero.subtitle": "We do not describe domains. We disclose only principles.",
-        "hero.cta1": "Read the Manifesto",
-        "hero.cta2": "View Axioms",
-        "hero.seal.title": "Seal",
-        "hero.seal.text": "This page is intentionally incomplete. If you are looking for explanations, you are looking in the wrong place.",
-        "manifesto.label": "Manifesto",
-        "manifesto.title": "A declaration of method.",
-        "manifesto.subtitle": "Read slowly. The meaning is in the spacing.",
-        "manifesto.line1": "We do not handle data.<br/>We <span class=\"text-white\">define being.</span>",
-        "manifesto.line2": "Phenomena are surface.<br/>Events are noise.<br/>Measurements are byproducts.",
-        "manifesto.line3": "Structure is the only cause.",
-        "manifesto.line4": "The world is not complex.<br/>It is simply undefined.",
-        "manifesto.line5": "We do not chase signals.<br/>We observe <span class=\"text-white\">structures formed by relations.</span>",
-        "manifesto.line6": "We do not predict.<br/>We define <span class=\"text-white\">states and transition conditions.</span>",
-        "manifesto.line7": "Change is not an event.<br/>It is the release of structural pressure.",
-        "manifesto.line8": "Domains do not matter.",
-        "manifesto.line9": "When being is defined,<br/>relations are fixed,<br/>and hierarchy is built,",
-        "manifesto.line10": "reality becomes computable.",
-        "manifesto.line11": "We do not explain.<br/>We <span class=\"text-white\">align.</span>",
-        "manifesto.line12": "We do not craft narratives.<br/>We <span class=\"text-white\">leave structure.</span>",
-        "axioms.label": "Axioms",
-        "axioms.title": "Three constraints.",
-        "axioms.subtitle": "Everything essential reduces to three constraints. Nothing else is required.",
-        "axioms.axiom1.label": "Axiom I",
-        "axioms.axiom1.title": "Ontology precedes interpretation.",
-        "axioms.axiom1.text": "What is not defined cannot be interpreted. Definition is the first act.",
-        "axioms.axiom2.label": "Axiom II",
-        "axioms.axiom2.title": "Structure precedes motion.",
-        "axioms.axiom2.text": "Motion is consequence. The cause is relation, constraint, and hierarchy.",
-        "axioms.axiom3.label": "Axiom III",
-        "axioms.axiom3.title": "Alignment precedes decision.",
-        "axioms.axiom3.text": "Decision is not a story. It is an aligned system of states and thresholds.",
-        "creed.label": "Creed",
-        "creed.title": "Ontology precedes interpretation.<br/>Structure precedes motion.<br/>Alignment precedes decision.",
-        "creed.subtitle": "We publish principles. We conceal implementations.",
-        "creed.final.label": "Final line",
-        "creed.final.text": "Reality becomes computable only after it becomes ontology.",
-        "creed.note.label": "Note",
-        "creed.note.text": "Minimal disclosure is not secrecy. It is precision.",
-        "footer.tagline": "Philosophy only. Limited disclosure.",
-        "footer.disclaimer": "Disclaimer: This site is for informational purposes only. Nothing herein constitutes advice, solicitation, or an offer."
-      },
-      ko: {
-        "header.subtitle": "제한적 공개 · 철학만",
-        "nav.manifesto": "선언",
-        "nav.axioms": "원리",
-        "nav.creed": "신조",
-        "nav.read": "읽기",
-        "hero.badge": "존재론 중심 실천",
-        "hero.title": "존재론이 먼저다.<br/>구조가 먼저다.<br/>정렬이 먼저다.",
-        "hero.subtitle": "영역을 말하지 않는다. 원리만 공개한다.",
-        "hero.cta1": "선언 읽기",
-        "hero.cta2": "원리 보기",
-        "hero.seal.title": "인장",
-        "hero.seal.text": "이 페이지는 의도적으로 불완전하다. 설명을 원한다면, 잘못 찾아왔다.",
-        "manifesto.label": "선언",
-        "manifesto.title": "방법론의 선언.",
-        "manifesto.subtitle": "천천히 읽어라. 의미는 간격 속에 있다.",
-        "manifesto.line1": "우리는 데이터를 다루지 않는다.<br/><span class=\"text-white\">존재를 정의한다.</span>",
-        "manifesto.line2": "현상은 겉이다.<br/>사건은 소음이다.<br/>측정은 흔적이다.",
-        "manifesto.line3": "구조만이 원인이다.",
-        "manifesto.line4": "세계는 복잡하지 않다.<br/>정의되지 않았을 뿐이다.",
-        "manifesto.line5": "신호를 좇지 않는다.<br/><span class=\"text-white\">관계가 만든 구조를 본다.</span>",
-        "manifesto.line6": "예측하지 않는다.<br/><span class=\"text-white\">상태와 전이를 정의한다.</span>",
-        "manifesto.line7": "변화는 사건이 아니다.<br/>구조적 압력의 해소다.",
-        "manifesto.line8": "영역은 중요하지 않다.",
-        "manifesto.line9": "존재를 정의하고,<br/>관계를 고정하고,<br/>위계를 세우면,",
-        "manifesto.line10": "현실은 계산된다.",
-        "manifesto.line11": "설명하지 않는다.<br/><span class=\"text-white\">정렬한다.</span>",
-        "manifesto.line12": "서사를 짓지 않는다.<br/><span class=\"text-white\">구조를 남긴다.</span>",
-        "axioms.label": "원리",
-        "axioms.title": "세 가지 제약.",
-        "axioms.subtitle": "모든 본질은 세 가지로 환원된다. 그 외는 필요 없다.",
-        "axioms.axiom1.label": "원리 I",
-        "axioms.axiom1.title": "존재론이 해석보다 먼저다.",
-        "axioms.axiom1.text": "정의되지 않으면 해석될 수 없다. 정의가 첫 행위다.",
-        "axioms.axiom2.label": "원리 II",
-        "axioms.axiom2.title": "구조가 운동보다 먼저다.",
-        "axioms.axiom2.text": "운동은 결과다. 원인은 관계, 제약, 위계다.",
-        "axioms.axiom3.label": "원리 III",
-        "axioms.axiom3.title": "정렬이 결정보다 먼저다.",
-        "axioms.axiom3.text": "결정은 서사가 아니다. 상태와 임계의 정렬된 체계다.",
-        "creed.label": "신조",
-        "creed.title": "존재론이 해석보다 먼저다.<br/>구조가 운동보다 먼저다.<br/>정렬이 결정보다 먼저다.",
-        "creed.subtitle": "원리를 공개한다. 실행은 보존한다.",
-        "creed.final.label": "마지막 문장",
-        "creed.final.text": "현실은 존재론이 된 후에야 계산된다.",
-        "creed.note.label": "주석",
-        "creed.note.text": "최소 공개는 비밀이 아니다. 정밀함이다.",
-        "footer.tagline": "철학만. 제한적 공개.",
-        "footer.disclaimer": "면책: 이 사이트는 정보 제공 목적입니다. 어떠한 조언, 권유, 제안도 아닙니다."
+  function paint() {
+    const F = Film.frame(t, first), z = Math.exp(Math.log(close) * F.near + Math.log(2.1) * F.closer), s = em * z * dpr, [ox, oy] = home[0];
+    const cx = Film.mix(w / 2 / em, ox + Film.MID, F.near), cy = Film.mix(0, oy, F.near);                // what the middle of the screen looks at
+    const put = line => c.setTransform(s, 0, 0, s, canvas.width / 2 + (home[line][0] - cx) * s, canvas.height / 2 + (home[line][1] - cy) * s);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#070A10'; c.fillRect(0, 0, canvas.width, canvas.height);
+    words.forEach((word, line) => { put(line); word.glyphs.forEach((g, i) => { if (g.cx) return; const q = Film.letter(g, i, line, t, first); if (q.a > .004) { c.fillStyle = ink(q.lit, q.a); c.fill(path.get(g)); } }); });
+    put(0);
+    const L = F.line, D = F.dot, hair = Math.max(.016, 1.2 * dpr / s), fine = Math.max(.011, 1 * dpr / s);
+    const W = w / 2 / (em * close), H = h / 2 / (em * close), seat = q => [Film.MID + q.x * W * .88 - eye[0] * q.size * .16, q.y * H * (w > h ? .80 : .66) - eye[1] * q.size * .16];           // the many stand on the screen, not in the name
+    const oval = (x, y, r, bend, thick) => { c.lineWidth = thick; c.beginPath(); c.ellipse(x, y, r * (1 + bend), r * (1 - bend), 0, 0, 2 * Math.PI); c.stroke(); };
+    const between = (p, q, a, b) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return { x: p[0] + dx / l * a, y: p[1] + dy / l * a, dx: dx / l, dy: dy / l, l: l - a - b }; };
+    const pair = F.o.map((o, i) => { if (!F.field || F.settle >= 1) return { ...o, y: 0, r: R * o.size, thick: stem }; const q = F.field.rings[i], [x, y] = seat(q), k = F.settle, z = Film.mix(q.size, 1, k); return { ...o, x: Film.mix(x, o.x, k), y: Film.mix(y, 0, k), r: R * z * o.size, thick: stem * Film.mix(.62, 1, k) }; });
+    if (F.field) {
+      const P = F.field.rings.map((q, i) => { if (i < 2) return [pair[i].x, pair[i].y, pair[i].r]; const [x, y] = seat({ x: q.x * F.field.spread, y: q.y * F.field.spread, size: q.size }); return [x, y, R * q.size]; });
+      c.lineCap = 'round'; c.lineWidth = fine;
+      for (const l of F.field.lines) {                                    // it forms from one end; when it breaks, each half goes back to its own
+        const e = between(P[l.a], P[l.b], P[l.a][2], P[l.b][2]), to = (p, q) => { if (q - p < .002) return; c.beginPath(); c.moveTo(e.x + e.dx * e.l * p, e.y + e.dy * e.l * p); c.lineTo(e.x + e.dx * e.l * q, e.y + e.dy * e.l * q); c.stroke(); };
+        c.strokeStyle = ink(.35, l.alpha * F.field.rings[l.a].a); if (l.cut > 0) { to(0, l.at * (1 - l.cut)); to(1 - (1 - l.at) * (1 - l.cut), 1); } else to(0, l.grow);
       }
-    };
-
-    let currentLang = 'en';
-
-    function setLanguage(lang) {
-      currentLang = lang;
-      
-      // Update toggle buttons
-      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-      document.getElementById('lang-ko').classList.toggle('active', lang === 'ko');
-      
-      // Update document language
-      document.documentElement.lang = lang;
-      
-      // Update all translatable elements
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (translations[lang][key]) {
-          el.textContent = translations[lang][key];
-        }
-      });
-      
-      // Update HTML content elements
-      document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        const key = el.getAttribute('data-i18n-html');
-        if (translations[lang][key]) {
-          el.innerHTML = translations[lang][key];
-        }
-      });
-      
-      // Save preference
-      localStorage.setItem('preferredLanguage', lang);
+      F.field.rings.forEach((q, i) => { if (i < 2 || q.a < .004) return; c.strokeStyle = ink(.7 * q.busy, q.a * Film.mix(.40, .95, q.busy)); oval(P[i][0], P[i][1], R * q.size - stem * .31, q.bend, stem * .62); });
     }
+    if (F.lens > 0) {                                                     // where the two overlap, and only there, the light gathers
+      c.save(); for (const o of F.o) { c.beginPath(); c.arc(o.x, 0, R - stem / 2, 0, 7); c.clip(); }
+      const m = (F.o[0].x + F.o[1].x) / 2, q = c.createRadialGradient(m, 0, 0, m, 0, R); q.addColorStop(0, `rgba(${POINT},${.26 * F.lens})`); q.addColorStop(1, `rgba(${POINT},${.05 * F.lens})`); c.fillStyle = q; c.fillRect(m - R, -R, 2 * R, 2 * R); c.restore();
+    }
+    if (L.on) {
+      const e = between([pair[0].x, pair[0].y], [pair[1].x, pair[1].y], pair[0].r - stem * .3, pair[1].r - stem * .3), k = F.settle;
+      if (Math.abs(pair[1].x - pair[0].x) + Math.abs(pair[1].y - pair[0].y) > pair[0].r + pair[1].r) {
+        c.lineWidth = Film.mix(fine, hair, L.strong); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = ink(Film.mix(.35, 1, L.strong), Film.mix(.80, 1, L.strong)); c.beginPath();
+        for (let i = 0; i <= 120; i++) { const x = Film.mix(-1, L.to, i / 120), d = (x + 1) / 2 * e.l, y = F.lift(x) * k; c[i ? 'lineTo' : 'moveTo'](e.x + e.dx * d + e.dy * y, e.y + e.dy * d - e.dx * y); } c.stroke();
+      }
+    }
+    for (const o of pair) { c.strokeStyle = ink(o.lit, o.a); oval(o.x, o.y, o.r - o.thick / 2, o.bend, o.thick); }
+    if (D.r > .001) {
+      const r = D.r * 5.2, q = c.createRadialGradient(D.x, -D.y, 0, D.x, -D.y, r); q.addColorStop(0, `rgba(${POINT},${.20 * D.glow})`); q.addColorStop(.4, `rgba(${POINT},${.055 * D.glow})`); q.addColorStop(1, `rgba(${POINT},0)`);
+      c.fillStyle = q; c.beginPath(); c.arc(D.x, -D.y, r, 0, 7); c.fill(); c.fillStyle = `rgb(${POINT})`; c.beginPath(); c.arc(D.x, -D.y, D.r, 0, 7); c.fill();
+    }
+  }
+  function tick(now) {
+    requestAnimationFrame(tick); if (still.matches) return;
+    const dt = Math.min(.05, Math.max(0, (now - before) / 1000)); before = now; t += dt; for (const i of [0, 1]) eye[i] += (aim[i] - eye[i]) * (1 - Math.exp(-dt * 2.4)); if (t >= Film.T.end) { t -= Film.T.end; first = false; }
+    paint();
+  }
+  const rest = () => { t = Film.REST; first = false; paint(); };
+  size(); addEventListener('resize', () => { size(); if (still.matches) rest(); else paint(); });
+  still.addEventListener('change', () => { if (still.matches) rest(); else { t = 0; before = performance.now(); } });
+  
+  if (still.matches) rest();
+  requestAnimationFrame(now => { before = now; tick(now); });
+})();
 
-    // Load saved language preference
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
-      setLanguage(savedLang);
-    });
-
-    // year
-    document.getElementById("y").textContent = new Date().getFullYear();
-
-    // scroll reveal
-    const els = Array.from(document.querySelectorAll(".reveal"));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-visible");
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -10% 0px" });
-
-    els.forEach(el => io.observe(el));
-  </script>
+</script>
 </body>
 </html>
